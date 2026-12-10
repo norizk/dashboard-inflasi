@@ -1,0 +1,6 @@
+Model,MSE,RMSE,MAE,R2,R2 OOS (vs rata-rata global),Akurasi arah,RMSE / baseline terbaik
+Baseline: rata-rata global,0.3074,0.5544,0.3951,-0.0416,0.0,0.7376,1.0048
+Baseline: bulan lalu (naif),0.5531,0.7437,0.5046,-0.8741,-0.7992,,1.3477
+Baseline: rata-rata per bulan kalender,0.3232,0.5685,0.4239,-0.0951,-0.0513,0.7046,1.0302
+Baseline: Ridge (Set C),0.3045,0.5518,0.3823,-0.0318,0.0094,0.7358,1.0
+"Random Forest (K, tuning)",0.2949,0.5431,0.378,0.0006,0.0406,0.7511,0.9841

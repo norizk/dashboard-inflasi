@@ -1,0 +1,28 @@
+{
+ "fitur": [
+  "inflasi_lag1",
+  "inflasi_lag2",
+  "inflasi_lag3",
+  "bulan_sin",
+  "bulan_cos",
+  "Beras_chg",
+  "Cabai_chg",
+  "Daging_chg",
+  "Telur_chg",
+  "Gula_chg",
+  "Minyak Goreng_chg",
+  "kurs_chg",
+  "rata2_kota"
+ ],
+ "param": {
+  "max_features": 0.5,
+  "min_samples_leaf": 20
+ },
+ "harga_bulan_berjalan": true,
+ "n_estimators": 300,
+ "random_state": 42,
+ "periode_latih": [
+  "Jun 2021",
+  "Des 2025"
+ ]
+}
