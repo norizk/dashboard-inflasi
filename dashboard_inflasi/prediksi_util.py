@@ -280,3 +280,42 @@ def latih_model_pilihan(d, nama, prm):
         fitur = ["bulan_num", "inflasi_lag1"]
         return _Baseline(jenis).fit(d[fitur], d["inflasi_bulanan"]), fitur
     return latih_model(d, fitur, par, prm["n_estimators"], prm["random_state"]), fitur
+
+
+# ----------------------------------------------------------------------
+# Prediksi satu bulan dari isian pengguna (halaman Forecasting, mode "Isi data sendiri")
+# ----------------------------------------------------------------------
+def isian_otomatis(riwayat, daerah, t, rata2):
+    """Nilai awal isian untuk daerah dan bulan t beserta sumbernya.
+    Inflasi dan harga diambil dari data bila bulannya tersedia. Inflasi 2 dan 3 bulan sebelumnya yang tidak ada
+    di data diisi rata-rata historis daerah. Isian lain yang tidak ada di data dibiarkan kosong (None)."""
+    h = riwayat[riwayat["daerah"] == daerah].set_index("t")
+    out = {}
+    for k in (1, 2, 3):
+        if (t - k) in h.index:
+            out[f"lag{k}"] = (float(h.loc[t - k, "inflasi_bulanan"]), f"data BPS {label(t - k)}")
+        elif k > 1:
+            out[f"lag{k}"] = (float(rata2), "rata-rata historis daerah")
+        else:
+            out[f"lag{k}"] = (None, "belum ada di data, wajib diisi")
+    for kunci, tt in (("lalu", t - 1), ("ini", t)):
+        ada = tt in h.index
+        out[kunci] = ({k: (float(h.loc[tt, k]) if ada else None) for k in KOLOM_HARGA},
+                      f"data {label(tt)}" if ada else "belum ada di data")
+    return out
+
+
+def fitur_isian(lag, harga_lalu, harga_ini, bulan_num, rata2):
+    """Fitur model dari isian. lag = [lag1, lag2, lag3]; lag2/lag3 None -> rata-rata historis daerah.
+    harga_ini None (per komoditas) -> harga dianggap tidak berubah (perubahan 0%)."""
+    f = {}
+    for k in (1, 2, 3):
+        v = lag[k - 1]
+        f[f"inflasi_lag{k}"] = float(rata2 if v is None else v)
+    for kol in KOLOM_HARGA:
+        lalu, ini = harga_lalu[kol], harga_ini.get(kol)
+        f[f"{kol}_chg"] = 0.0 if ini is None else (float(ini) / float(lalu) - 1) * 100
+    f["bulan_sin"] = np.sin(2 * np.pi * bulan_num / 12)
+    f["bulan_cos"] = np.cos(2 * np.pi * bulan_num / 12)
+    f["rata2_kota"] = float(rata2)
+    return f
