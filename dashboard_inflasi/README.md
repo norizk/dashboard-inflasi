@@ -14,7 +14,7 @@ Buka alamat yang tampil di terminal (biasanya http://localhost:8501).
 | Halaman | Isi |
 |---|---|
 | Ringkasan | Kinerja model v6 vs baseline (walk-forward), rata-rata nasional aktual vs prediksi |
-| Peta Inflasi | Prediksi 62 daerah untuk bulan berjalan dengan **model yang dipilih di menu samping** |
+| Peta Inflasi | Prediksi 63 daerah untuk bulan berjalan dengan **model yang dipilih di menu samping** |
 | Forecasting | Periode uji (2023–2025): aktual vs prediksi walk-forward model terpilih. Bulan ke depan: isi harga dan kurs bulan pertama untuk memperkirakan inflasi bulan itu (nowcasting); bulan berikutnya berupa skenario dengan harga tetap |
 | Evaluasi Model | Aktual vs prediksi per daerah, peringkat daerah, kontribusi variabel, dan **Pembanding model** (6 model × 3 skema evaluasi) |
 | Tentang | Data, metode, dan keterbatasan |

@@ -200,7 +200,7 @@ def page_peta():
 
     k = st.columns(2)
     kartu(k[0], f"Prediksi nasional {lab}", f"{h['prediksi'].mean():.2f}%",
-          "Rata-rata prediksi inflasi bulanan 62 daerah (skenario harga stabil).")
+          "Rata-rata prediksi inflasi bulanan 63 daerah (skenario harga stabil).")
     kartu(k[1], f"Perkiraan inflasi tahunan Des {tahun_t}", "n/a" if outlook is None else f"{outlook:.2f}%",
           "Gabungan inflasi bulanan Jan–Des: data aktual ditambah skenario.")
 
@@ -370,7 +370,7 @@ def tampil_pembanding():
         pilih = st.multiselect("Model yang ditampilkan di grafik", model_urut,
                                default=[m for m in model_urut if m.startswith(("v6 (", "Demonstrasi"))], key="pb_model")
     with c2:
-        wilayah = st.selectbox("Wilayah", ["Nasional (rata-rata 62 daerah)"] + sorted(S["daerah"].unique()), key="pb_wil")
+        wilayah = st.selectbox("Wilayah", ["Nasional (rata-rata 63 daerah)"] + sorted(S["daerah"].unique()), key="pb_wil")
     if pilih:
         W = S if wilayah.startswith("Nasional") else S[S["daerah"] == wilayah]
         g = W[W["model"].isin(pilih)].groupby(["t", "periode", "model"])["prediksi"].mean().unstack("model")
@@ -395,7 +395,7 @@ def tampil_pembanding():
 def page_tentang():
     st.title("Tentang")
     st.markdown(f"""
-**Data.** Inflasi bulanan 62 daerah, harga enam komoditas pangan, dan kurs (Maret 2021 – Desember 2025). Sumber: BPS, Badan Pangan Nasional, dan Bank Indonesia.
+**Data.** Inflasi bulanan 63 daerah, harga enam komoditas pangan, dan kurs (Maret 2021 – Desember 2025). Sumber: BPS, Badan Pangan Nasional, dan Bank Indonesia.
 
 **Metode.** Random Forest dengan fitur riwayat inflasi (lag 1–3), perubahan persen harga pangan dan kurs, pola musim, dan rata-rata historis tiap kota. Model diuji dengan *walk-forward*
 ({RINGKAS['n_bulan_uji']} bulan uji) dan dibandingkan dengan tebakan sederhana (rata-rata, bulan lalu, rata-rata per bulan kalender, Ridge).
