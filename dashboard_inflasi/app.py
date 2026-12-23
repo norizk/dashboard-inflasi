@@ -224,130 +224,65 @@ def page_peta():
 
 
 def page_forecast():
-    st.title("Forecasting")
-    mode = st.radio("Cara prediksi", ["Skenario dari data terakhir", "Isi data sendiri"], horizontal=True, key="fc_mode")
-    if mode == "Isi data sendiri":
-        page_isian()
-        return
-    info_model()
-    model, prm, riwayat, rata2, _ = muat_model(MODEL_AKTIF)
-    c1, c2 = st.columns([2, 1])
-    with c1:
-        daerah = st.selectbox("Daerah", sorted(riwayat["daerah"].unique()), key="fc_daerah")
-    with c2:
-        t, lab = pilih_bulan("fc_bulan", "Jan 2026")
-    kat = kategori_bulan(t)
-
-    if kat == "uji":
-        hh = HASIL[HASIL["daerah"] == daerah].sort_values("t")[["t", "periode", "aktual", "pred_rata2_global"]]
-        if MODEL_AKTIF == "v6 (model utama)":
-            hh["prediksi"] = HASIL[HASIL["daerah"] == daerah].sort_values("t")["prediksi_rf"].values
-        else:
-            P = muat_pembanding()
-            if P is None:
-                st.info("Data pembanding belum ada (jalankan Bagian 12b notebook). Hasil uji hanya tersedia untuk v6.")
-                return
-            q = P[(P["model"] == MODEL_AKTIF) & (P["skema"] == "Walk-forward (uji resmi)") & (P["daerah"] == daerah)]
-            hh = hh.merge(q[["t", "prediksi"]], on="t", how="left")
-        r = hh[hh["t"] == t].iloc[0]
-        k = st.columns(3)
-        kartu(k[0], f"Aktual {lab}", f"{r['aktual']:.2f}%")
-        kartu(k[1], "Prediksi model aktif", f"{r['prediksi']:.2f}%")
-        kartu(k[2], "Tebakan rata-rata", f"{r['pred_rata2_global']:.2f}%")
-        st.caption("Prediksi di luar sampel (walk-forward). Satu bulan tidak membuktikan apa pun; ukuran kinerja ada di Ringkasan dan Evaluasi Model.")
-        st.line_chart(hh.set_index("periode")[["aktual", "prediksi", "pred_rata2_global"]]
-                      .rename(columns={"aktual": "Aktual", "prediksi": MODEL_AKTIF, "pred_rata2_global": "Tebakan rata-rata (baseline)"}))
-        return
-    if kat == "luar":
-        st.info("Pilih bulan dalam periode uji (Jan 2023 – Des 2025) atau 12 bulan setelah data terakhir.")
-        return
-
-    horizon = t - T_AKHIR
-    terakhir = riwayat[(riwayat["daerah"] == daerah) & (riwayat["t"] == T_AKHIR)].iloc[0]
-    harga_awal = None
-    if prm["harga_bulan_berjalan"]:
-        st.markdown(f"**Harga dan kurs {pu.label(T_AKHIR + 1)}** (bulan pertama prediksi). Nilai awal adalah nilai {pu.label(T_AKHIR)}; ganti dengan data sebenarnya.")
-        kol = st.columns(4)
-        nilai = {}
-        for i, k in enumerate(pu.KOLOM_HARGA):
-            nilai[k] = kol[i % 4].number_input(k, value=float(round(terakhir[k])), min_value=0.0, step=1.0, format="%.0f",
-                                               key=f"fc_in_{daerah}_{k}")
-        harga_awal = tuple(sorted(nilai.items()))
-    pangan = kurs = 0.0
-    if horizon > 1:
-        st.caption(f"Untuk bulan setelah {pu.label(T_AKHIR + 1)}, harga pangan dan kurs dianggap tetap.")
-
-    if st.button("Hitung prediksi"):
-        f = hitung_forecast(MODEL_AKTIF, daerah, horizon, pangan, kurs, harga_awal)
-        target = f[f["t"] == t].iloc[0]
-        k = st.columns(2)
-        kartu(k[0], f"Prediksi inflasi {lab}", f"{target['prediksi']:.2f}%")
-        kartu(k[1], "Rata-rata historis", f"{rata2:.2f}%")
-        g = f.set_index("periode")[["prediksi"]].rename(columns={"prediksi": "Prediksi"})
-        g["Rata-rata historis"] = rata2
-        st.line_chart(g)
-        with st.expander("Tabel"):
-            st.dataframe(f[["periode", "prediksi"]].round(3))
-
-
-def page_isian():
     """Prediksi satu bulan dari data yang diisi pengguna (tanpa rantai prediksi, tanpa batas bulan)."""
+    st.title("Forecasting")
     nama = list(pu.MODEL_PILIHAN)[0]                        # selalu model utama
     model, prm, riwayat, _, fitur = muat_model(nama)
-    st.caption(f"Model: **{nama}**. Prediksi dihitung langsung dari isian di bawah untuk satu bulan.")
-    c1, c2, c3 = st.columns([2, 1, 1])
+    st.caption(f"Model: **{nama}**. Isi data di bawah, lalu klik Hitung prediksi untuk satu bulan.")
+    c1, c2 = st.columns([2, 1])
     with c1:
         daerah = st.selectbox("Daerah", sorted(riwayat["daerah"].unique()), key="is_daerah")
     with c2:
-        bulan = st.selectbox("Bulan", pu.BULAN_PENUH, index=0, key="is_bulan")
-    with c3:
-        tahun = st.number_input("Tahun", min_value=2021, max_value=2100, value=2026, step=1, key="is_tahun",
-                                help="Tahun tidak memengaruhi model. Tahun hanya dipakai untuk mengisi otomatis data yang tersedia.")
+        bulan = st.selectbox("Bulan yang diprediksi", pu.BULAN_PENUH, index=0, key="is_bulan")
     bulan_num = pu.BULAN_PENUH.index(bulan) + 1
-    t = (int(tahun) - 2021) * 12 + bulan_num
+    # bulan acuan untuk nilai awal: bulan terakhir dengan nama bulan ini yang bulan sebelumnya ada di data
+    t = T_AKHIR + 1
+    while (t - 1) % 12 + 1 != bulan_num:
+        t -= 1
     rata2 = float(pu.rata2_kota_riwayat(riwayat)[daerah])
     awal = pu.isian_otomatis(riwayat, daerah, t, rata2)
-    kunci = f"{daerah}_{t}"
+    nama_bln = lambda tt: pu.BULAN_PENUH[(tt - 1) % 12]
+    kunci = f"{daerah}_{bulan_num}"
 
     st.markdown("**Inflasi bulan-bulan sebelumnya (%)**")
     k = st.columns(3)
     lag = []
-    for i, judul in enumerate([f"Inflasi {pu.label(t - 1)} (wajib)", f"Inflasi {pu.label(t - 2)} (opsional)",
-                               f"Inflasi {pu.label(t - 3)} (opsional)"]):
+    for i, judul in enumerate([f"Inflasi {nama_bln(t - 1)} (wajib)", f"Inflasi {nama_bln(t - 2)} (opsional)",
+                               f"Inflasi {nama_bln(t - 3)} (opsional)"]):
         nilai, sumber = awal[f"lag{i + 1}"]
-        lag.append(k[i].number_input(judul, value=nilai, step=0.01, format="%.2f", key=f"is_lag{i + 1}_{kunci}",
-                                     help=f"Nilai awal: {sumber}."))
+        lag.append(k[i].number_input(judul, value=nilai, step=0.01, format="%.2f", key=f"is_lag{i + 1}_{kunci}"))
         k[i].caption(f"Nilai awal: {sumber}")
 
-    def isian_harga(judul, kelompok):
-        nilai_awal, sumber = awal[kelompok]
+    def isian_harga(judul, nilai_awal, catatan, grup):
         st.markdown(f"**{judul}**")
-        st.caption(f"Nilai awal: {sumber}")
+        st.caption(catatan)
         kol = st.columns(4)
-        return {h: kol[i % 4].number_input(h, value=nilai_awal[h], min_value=0.0, step=1.0, format="%.0f",
-                                           key=f"is_{kelompok}_{h}_{kunci}")
+        return {h: kol[i % 4].number_input(h, value=nilai_awal.get(h), min_value=0.0, step=1.0, format="%.0f",
+                                           key=f"is_{grup}_{h}_{kunci}")
                 for i, h in enumerate(pu.KOLOM_HARGA)}
 
-    harga_lalu = isian_harga(f"Harga pangan (Rp) dan kurs {pu.label(t - 1)} (wajib)", "lalu")
-    harga_ini = isian_harga(f"Harga pangan (Rp) dan kurs {pu.label(t)} (disarankan)", "ini")
+    harga_lalu = isian_harga(f"Harga pangan (Rp) dan kurs {nama_bln(t - 1)} (wajib)", awal["lalu"][0],
+                             f"Nilai awal: {awal['lalu'][1]}", "lalu")
+    harga_ini = isian_harga(f"Harga pangan (Rp) dan kurs {bulan} (disarankan)", {},
+                            "Isi harga bulan yang diprediksi. Harga yang dikosongkan dianggap tidak berubah dari bulan sebelumnya.", "ini")
 
     if st.button("Hitung prediksi", key="is_hitung"):
         if lag[0] is None:
-            st.error(f"Isi inflasi {pu.label(t - 1)} terlebih dahulu.")
+            st.error(f"Isi inflasi {nama_bln(t - 1)} terlebih dahulu.")
             return
         kosong = [h for h, v in harga_lalu.items() if not v]
         if kosong:
-            st.error(f"Isi harga {pu.label(t - 1)} untuk: {', '.join(kosong)}.")
+            st.error(f"Isi harga {nama_bln(t - 1)} untuk: {', '.join(kosong)}.")
             return
         harga_ini = {h: (v if v else None) for h, v in harga_ini.items()}
         tetap = [h for h, v in harga_ini.items() if v is None]
         f = pu.fitur_isian(lag, harga_lalu, harga_ini, bulan_num, rata2)
         hasil = float(model.predict(pd.DataFrame([f])[fitur])[0])
         k = st.columns(2)
-        kartu(k[0], f"Prediksi inflasi {pu.label(t)}", f"{hasil:.2f}%")
+        kartu(k[0], f"Prediksi inflasi {bulan}", f"{hasil:.2f}%")
         kartu(k[1], "Rata-rata historis daerah", f"{rata2:.2f}%")
         if tetap:
-            st.info(f"Harga {pu.label(t)} untuk {', '.join(tetap)} tidak diisi, sehingga dianggap tidak berubah dari bulan sebelumnya.")
+            st.info(f"Harga {bulan} untuk {', '.join(tetap)} tidak diisi, sehingga dianggap tidak berubah dari bulan sebelumnya.")
         if lag[1] is None or lag[2] is None:
             st.info("Inflasi dua atau tiga bulan sebelumnya yang kosong diisi dengan rata-rata historis daerah.")
         with st.expander("Masukan yang dipakai model"):
@@ -469,9 +404,7 @@ def page_tentang():
 **Metode.** Random Forest dengan fitur riwayat inflasi (lag 1–3), perubahan persen harga pangan dan kurs, pola musim, dan rata-rata historis tiap kota. Model diuji dengan *walk-forward*
 ({RINGKAS['n_bulan_uji']} bulan uji) dan dibandingkan dengan tebakan sederhana (rata-rata, bulan lalu, rata-rata per bulan kalender, Ridge).
 
-**Forecasting.** Untuk bulan setelah data terakhir, dashboard membuat *skenario* rekursif dengan asumsi perubahan harga yang dipilih pengguna. Hasilnya bukan ramalan pasti.
-
-**Isi data sendiri.** Pada halaman Forecasting, pengguna dapat mengisi inflasi bulan-bulan sebelumnya serta harga pangan dan kurs untuk memprediksi satu bulan mana pun. Isian terisi otomatis dari data bila bulannya tersedia. Apabila inflasi dua dan tiga bulan sebelumnya tidak tersedia, dashboard memakai rata-rata historis inflasi daerah tersebut. Harga bulan berjalan yang tidak diisi dianggap tidak berubah dari bulan sebelumnya.
+**Forecasting.** Pengguna memilih daerah dan bulan, lalu mengisi inflasi bulan-bulan sebelumnya serta harga pangan dan kurs. Prediksi dihitung langsung untuk satu bulan tanpa rantai prediksi, sehingga bulan mana pun dapat diprediksi. Isian terisi awal dari data terakhir yang tersedia. Apabila inflasi dua dan tiga bulan sebelumnya tidak diisi, dashboard memakai rata-rata historis inflasi daerah tersebut. Harga bulan yang diprediksi yang tidak diisi dianggap tidak berubah dari bulan sebelumnya.
 
 **Peta.** Titik memakai koordinat perkiraan pusat kota. Warna mengikuti ambang tampilan yang bukan sasaran resmi.
 
