@@ -16,7 +16,7 @@
  ],
  "param": {
   "max_features": 0.5,
-  "min_samples_leaf": 20
+  "min_samples_leaf": 10
  },
  "harga_bulan_berjalan": true,
  "n_estimators": 300,
