@@ -261,18 +261,13 @@ def page_forecast():
                                            key=f"is_{grup}_{h}_{kunci}")
                 for i, h in enumerate(pu.KOLOM_HARGA)}
 
-    harga_lalu = isian_harga(f"Harga pangan (Rp) dan kurs {nama_bln(t - 1)} (wajib)", awal["lalu"][0],
-                             f"Nilai awal: {awal['lalu'][1]}", "lalu")
+    harga_lalu = awal["lalu"][0]                            # diambil dari data, tidak ditampilkan
     harga_ini = isian_harga(f"Harga pangan (Rp) dan kurs {bulan} (disarankan)", {},
-                            "Isi harga bulan yang diprediksi. Harga yang dikosongkan dianggap tidak berubah dari bulan sebelumnya.", "ini")
+                            f"Isi harga bulan yang diprediksi. Perubahan harga dihitung terhadap {awal['lalu'][1]}. Harga yang dikosongkan dianggap tidak berubah.", "ini")
 
     if st.button("Hitung prediksi", key="is_hitung"):
         if lag[0] is None:
             st.error(f"Isi inflasi {nama_bln(t - 1)} terlebih dahulu.")
-            return
-        kosong = [h for h, v in harga_lalu.items() if not v]
-        if kosong:
-            st.error(f"Isi harga {nama_bln(t - 1)} untuk: {', '.join(kosong)}.")
             return
         harga_ini = {h: (v if v else None) for h, v in harga_ini.items()}
         tetap = [h for h, v in harga_ini.items() if v is None]
