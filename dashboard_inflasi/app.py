@@ -76,7 +76,7 @@ def info_model():
     if kel == "Demonstrasi":
         st.error("Model demonstrasi: menghafal data latih dan tidak dipakai untuk prediksi. Ditampilkan hanya sebagai pembanding.")
     elif kel == "Varian":
-        st.warning("Model varian di luar rancangan proposal. Bulan ke depan dianggap tanpa kenaikan BBM; Ramadan dan Lebaran mengikuti kalender resmi.")
+        st.warning("Model varian, hanya sebagai pembanding.")
     elif kel == "Baseline":
         st.info("Tebakan sederhana sebagai pembanding, bukan model Random Forest.")
 
@@ -244,14 +244,11 @@ def page_forecast():
     nama_bln = lambda tt: pu.BULAN_PENUH[(tt - 1) % 12]
     kunci = f"{daerah}_{bulan_num}"
 
-    st.markdown("**Inflasi bulan-bulan sebelumnya (%)**")
     k = st.columns(3)
-    lag = []
-    for i, judul in enumerate([f"Inflasi {nama_bln(t - 1)} (wajib)", f"Inflasi {nama_bln(t - 2)} (opsional)",
-                               f"Inflasi {nama_bln(t - 3)} (opsional)"]):
-        nilai, sumber = awal[f"lag{i + 1}"]
-        lag.append(k[i].number_input(judul, value=nilai, step=0.01, format="%.2f", key=f"is_lag{i + 1}_{kunci}"))
-        k[i].caption(f"Nilai awal: {sumber}")
+    nilai, sumber = awal["lag1"]
+    lag = [k[0].number_input(f"Inflasi {nama_bln(t - 1)} (%)", value=nilai, step=0.01, format="%.2f", key=f"is_lag1_{kunci}")]
+    k[0].caption(f"Nilai awal: {sumber}")
+    lag += [awal["lag2"][0], awal["lag3"][0]]               # diambil dari data, tidak ditampilkan
 
     def isian_harga(judul, nilai_awal, catatan, grup):
         st.markdown(f"**{judul}**")
@@ -278,8 +275,6 @@ def page_forecast():
         kartu(k[1], "Rata-rata historis daerah", f"{rata2:.2f}%")
         if tetap:
             st.info(f"Harga {bulan} untuk {', '.join(tetap)} tidak diisi, sehingga dianggap tidak berubah dari bulan sebelumnya.")
-        if lag[1] is None or lag[2] is None:
-            st.info("Inflasi dua atau tiga bulan sebelumnya yang kosong diisi dengan rata-rata historis daerah.")
         with st.expander("Masukan yang dipakai model"):
             st.dataframe(pd.DataFrame({"Fitur": list(f), "Nilai": [round(float(v), 4) for v in f.values()]}),
                          hide_index=True)
