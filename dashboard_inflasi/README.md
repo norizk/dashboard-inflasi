@@ -13,7 +13,7 @@ Buka alamat yang tampil di terminal (biasanya http://localhost:8501).
 ## Halaman
 | Halaman | Isi |
 |---|---|
-| Ringkasan | Kinerja model v6 vs baseline (walk-forward), rata-rata nasional aktual vs prediksi |
+| Ringkasan | Kinerja model utama vs baseline (walk-forward), rata-rata nasional aktual vs prediksi |
 | Peta Inflasi | Prediksi 63 daerah untuk bulan berjalan dengan **model yang dipilih di menu samping** |
 | Forecasting | Periode uji (2023–2025): aktual vs prediksi walk-forward model terpilih. Bulan ke depan: isi harga dan kurs bulan pertama untuk memperkirakan inflasi bulan itu (nowcasting); bulan berikutnya berupa skenario dengan harga tetap |
 | Evaluasi Model | Aktual vs prediksi per daerah, peringkat daerah, kontribusi variabel, dan **Pembanding model** (6 model × 3 skema evaluasi) |
@@ -22,12 +22,12 @@ Buka alamat yang tampil di terminal (biasanya http://localhost:8501).
 ## Pilihan model (menu samping, untuk Peta dan Forecasting)
 | Model | Kelompok |
 |---|---|
-| v6 (model utama) | Model penelitian |
-| v6 + BBM + hari raya (varian) | Di luar rancangan proposal, pembanding |
+| Model utama | Model penelitian |
+| Model varian (BBM + hari raya) | Di luar rancangan proposal, pembanding |
 | Baseline: rata-rata global / per bulan kalender / bulan lalu | Tebakan sederhana |
 | Demonstrasi: RF pohon bebas (hafalan) | Contoh model yang menghafal; tidak dipakai untuk prediksi |
 
-Ringkasan dan tiga tab pertama Evaluasi selalu memakai v6 (hasil resmi penelitian).
+Ringkasan dan tiga tab pertama Evaluasi selalu memakai model utama (hasil resmi penelitian).
 
 ## Isi folder
 | Berkas | Fungsi |
@@ -42,7 +42,7 @@ Ringkasan dan tiga tab pertama Evaluasi selalu memakai v6 (hasil resmi penelitia
 ## Tentang model di dashboard
 Saat dibuka, dashboard melatih model terpilih dari `keluaran/data_bersih.csv` dan `keluaran/model_params.json`
 (data, fitur, parameter, dan random_state sama dengan notebook), lalu menyimpannya di memori aplikasi.
-Prediksi v6 identik dengan berkas `model_v6_utama.joblib` di paket model. Cara ini dipilih agar dashboard
+Prediksi model utama identik dengan berkas `model_v6_utama.joblib` di paket model. Cara ini dipilih agar dashboard
 tidak bergantung pada versi scikit-learn saat berkas model disimpan.
 
 ## Memperbarui data

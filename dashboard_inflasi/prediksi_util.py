@@ -256,8 +256,8 @@ class _Baseline:
 
 
 MODEL_PILIHAN = {
-    "v6 (model utama)": "Utama",
-    "v6 + BBM + hari raya (varian)": "Varian",
+    "Model utama": "Utama",
+    "Model varian (BBM + hari raya)": "Varian",
     "Baseline: rata-rata global": "Baseline",
     "Baseline: rata-rata per bulan kalender": "Baseline",
     "Baseline: bulan lalu (naif)": "Baseline",
@@ -268,9 +268,9 @@ FITUR_C = ["inflasi_lag1", "inflasi_lag2", "inflasi_lag3", "bulan_sin", "bulan_c
 
 def latih_model_pilihan(d, nama, prm):
     """Melatih model terpilih pada seluruh data; mengembalikan (model, daftar_fitur)."""
-    if nama == "v6 (model utama)":
+    if nama == "Model utama":
         fitur, par = prm["fitur"], prm["param"]
-    elif nama == "v6 + BBM + hari raya (varian)":
+    elif nama == "Model varian (BBM + hari raya)":
         fitur, par = FITUR_C + list(FITUR_KALENDER) + ["rata2_kota"], {"min_samples_leaf": 20, "max_features": 0.5}
     elif nama == "Demonstrasi: RF pohon bebas (hafalan)":
         fitur, par = prm["fitur"], {"min_samples_leaf": 1, "max_features": 0.5}

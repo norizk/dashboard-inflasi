@@ -367,7 +367,7 @@ def tampil_pembanding():
     c1, c2 = st.columns([2, 1])
     with c1:
         pilih = st.multiselect("Model yang ditampilkan di grafik", model_urut,
-                               default=[m for m in model_urut if m.startswith(("v6 (", "Demonstrasi"))], key="pb_model")
+                               default=[m for m in model_urut if m.startswith(("Model utama", "Demonstrasi"))], key="pb_model")
     with c2:
         wilayah = st.selectbox("Wilayah", ["Nasional (rata-rata 63 daerah)"] + sorted(S["daerah"].unique()), key="pb_wil")
     if pilih:
@@ -419,5 +419,5 @@ halaman = [st.Page(page_ringkasan, title="Ringkasan", icon=":material/dashboard:
            st.Page(page_evaluasi, title="Evaluasi Model", icon=":material/analytics:", url_path="evaluasi"),
            st.Page(page_tentang, title="Tentang", icon=":material/info:", url_path="tentang")]
 MODEL_AKTIF = st.sidebar.selectbox("Model untuk Peta dan Forecasting", list(pu.MODEL_PILIHAN), index=0, key="model_aktif",
-                                   help="Model utama adalah v6. Model lain disediakan sebagai pembanding.")
+                                   help="Model lain disediakan sebagai pembanding model utama.")
 st.navigation(halaman).run()
